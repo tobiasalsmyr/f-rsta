@@ -15,6 +15,9 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         float x = Input.GetAxis("Horizontal");
        float z = -Input.GetAxis("Vertical");
 
@@ -29,7 +32,7 @@ public class PlayerMovement : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.name == "Plane" || collision.gameObject.name == "Bucket Shop")
+        if (collision.gameObject.name == "Plane" || collision.gameObject.name == "Bucket Shop" || collision.gameObject.name == "Sink")
         {
             isGrounded = true;
         }

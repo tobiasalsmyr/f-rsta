@@ -11,6 +11,7 @@ public class BucketCollector : MonoBehaviour
     public KeyCode emptyKey = KeyCode.N;
     public int money = 0;
     public int dropValue = 1;
+    private bool canSellAtSink = false;
 
     void Start()
     {
@@ -22,6 +23,9 @@ public class BucketCollector : MonoBehaviour
         }
 
         BucketShop.CreateShop(this, canvas);
+        BucketSink.CreateSink(this, canvas);
+        PlayAreaFence.CreateFence();
+        GameStartMenu.Show(canvas);
 
         UpdateDropText();
         UpdateMoneyText();
@@ -29,9 +33,9 @@ public class BucketCollector : MonoBehaviour
 
     void Update()
     {
-        if (drops >= maxDrops && Input.GetKeyDown(emptyKey))
+        if (canSellAtSink && Input.GetKeyDown(emptyKey))
         {
-            EmptyBucket();
+            SellDrops();
         }
     }
 
@@ -57,12 +61,17 @@ public class BucketCollector : MonoBehaviour
         Destroy(drop);
     }
 
-    void EmptyBucket()
+    public int SellDrops()
     {
-        money++;
-        drops = 0;
+        if (drops < 10)
+            return 0;
+
+        int earned = drops / 10;
+        money += earned;
+        drops = drops % 10;
         UpdateDropText();
         UpdateMoneyText();
+        return earned;
     }
 
     void UpdateDropText()
@@ -94,6 +103,18 @@ public class BucketCollector : MonoBehaviour
     public void SetDropValue(int newDropValue)
     {
         dropValue = newDropValue;
+    }
+
+    public void SetMaxDrops(int newMaxDrops)
+    {
+        maxDrops = newMaxDrops;
+        drops = Mathf.Min(drops, maxDrops);
+        UpdateDropText();
+    }
+
+    public void SetCanSellAtSink(bool canSell)
+    {
+        canSellAtSink = canSell;
     }
 
     void CreateMoneyDisplay(Canvas canvas)
