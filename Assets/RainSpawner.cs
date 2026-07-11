@@ -11,6 +11,15 @@ public class RainSpawner : MonoBehaviour
     public float spawnHeight = 10f;
     public float warningTime = 1.25f;
     public float warningGroundHeight = 0.08f;
+    public float earlyBigDropChance = 0.08f;
+    public int smallDropsBeforeGuaranteedBig = 10;
+    public bool megaDropsUnlocked = false;
+    public float megaDropChance = 0.1f;
+    public int normalDropValue = 1;
+    public int bigDropValue = 2;
+    public int megaDropValue = 5;
+
+    private int smallDropsSinceBigDrop = 0;
 
     void Start()
     {
@@ -23,18 +32,70 @@ public class RainSpawner : MonoBehaviour
         float randomZ = Random.Range(-areaSize, areaSize);
 
         Vector3 groundPos = new Vector3(randomX, warningGroundHeight, randomZ);
-        GameObject warning = CreateWarning(groundPos);
+        bool isMegaDrop = ShouldSpawnMegaDrop();
+        bool isBigDrop = !isMegaDrop && ShouldSpawnBigDrop();
+        GameObject warning = CreateWarning(groundPos, isBigDrop, isMegaDrop);
 
-        StartCoroutine(SpawnAfterWarning(randomX, randomZ, warning));
+        StartCoroutine(SpawnAfterWarning(randomX, randomZ, warning, isBigDrop, isMegaDrop));
     }
 
-    IEnumerator SpawnAfterWarning(float x, float z, GameObject warning)
+    public void EnableMegaDrops()
+    {
+        megaDropsUnlocked = true;
+    }
+
+    bool ShouldSpawnMegaDrop()
+    {
+        if (!megaDropsUnlocked || Random.value >= megaDropChance)
+            return false;
+
+        smallDropsSinceBigDrop = 0;
+        return true;
+    }
+
+    bool ShouldSpawnBigDrop()
+    {
+        if (smallDropsSinceBigDrop >= smallDropsBeforeGuaranteedBig)
+        {
+            smallDropsSinceBigDrop = 0;
+            return true;
+        }
+
+        if (Random.value < earlyBigDropChance)
+        {
+            smallDropsSinceBigDrop = 0;
+            return true;
+        }
+
+        smallDropsSinceBigDrop++;
+        return false;
+    }
+
+    IEnumerator SpawnAfterWarning(float x, float z, GameObject warning, bool isBigDrop, bool isMegaDrop)
     {
         yield return new WaitForSeconds(warningTime);
 
         Vector3 spawnPosition = new Vector3(x, spawnHeight, z);
 
         GameObject raindrop = Instantiate(raindropPrefab, spawnPosition, Quaternion.identity);
+        raindrop.name = isMegaDrop ? "Mega Raindrop" : isBigDrop ? "Big Raindrop" : "raindrop";
+
+        if (isMegaDrop)
+        {
+            raindrop.transform.localScale *= 1.9f;
+        }
+        else if (isBigDrop)
+        {
+            raindrop.transform.localScale *= 1.45f;
+        }
+
+        RaindropValue raindropValue = raindrop.GetComponent<RaindropValue>();
+        if (raindropValue == null)
+        {
+            raindropValue = raindrop.AddComponent<RaindropValue>();
+        }
+
+        raindropValue.value = isMegaDrop ? megaDropValue : isBigDrop ? bigDropValue : normalDropValue;
 
         Rigidbody raindropRigidbody = raindrop.GetComponent<Rigidbody>();
         if (raindropRigidbody != null)
@@ -53,7 +114,7 @@ public class RainSpawner : MonoBehaviour
         }
     }
 
-    GameObject CreateWarning(Vector3 position)
+    GameObject CreateWarning(Vector3 position, bool isBigDrop, bool isMegaDrop)
     {
         GameObject warning = warningPrefab != null
             ? Instantiate(warningPrefab, position, Quaternion.identity)
@@ -62,14 +123,25 @@ public class RainSpawner : MonoBehaviour
         warning.name = "WarningCircle";
         warning.transform.position = position;
 
+        if (isMegaDrop)
+        {
+            warning.name = "MegaDropWarning";
+            warning.transform.localScale *= 1.7f;
+        }
+        else if (isBigDrop)
+        {
+            warning.name = "BigDropWarning";
+            warning.transform.localScale *= 1.35f;
+        }
+
         if (warningPrefab == null)
         {
-            warning.transform.localScale = new Vector3(0.8f, 0.02f, 0.8f);
+            warning.transform.localScale = isMegaDrop ? new Vector3(1.35f, 0.02f, 1.35f) : isBigDrop ? new Vector3(1.1f, 0.02f, 1.1f) : new Vector3(0.8f, 0.02f, 0.8f);
 
             Renderer renderer = warning.GetComponent<Renderer>();
             if (renderer != null)
             {
-                renderer.material.color = Color.red;
+                renderer.material.color = GetWarningColor(isBigDrop, isMegaDrop);
             }
         }
 
@@ -83,8 +155,21 @@ public class RainSpawner : MonoBehaviour
         foreach (Renderer renderer in renderers)
         {
             renderer.enabled = true;
+
+            renderer.material.color = GetWarningColor(isBigDrop, isMegaDrop);
         }
 
         return warning;
+    }
+
+    Color GetWarningColor(bool isBigDrop, bool isMegaDrop)
+    {
+        if (isMegaDrop)
+            return new Color(1f, 0.35f, 1f);
+
+        if (isBigDrop)
+            return Color.yellow;
+
+        return Color.red;
     }
 }

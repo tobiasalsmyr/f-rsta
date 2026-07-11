@@ -11,6 +11,8 @@ public class BucketCollector : MonoBehaviour
     public KeyCode emptyKey = KeyCode.N;
     public int money = 0;
     public int dropValue = 1;
+    public bool moneyMultiplierUnlocked = false;
+    public float moneyMultiplierChance = 0.5f;
     private bool canSellAtSink = false;
 
     void Start()
@@ -54,7 +56,10 @@ public class BucketCollector : MonoBehaviour
         if (!drop.activeInHierarchy || !drop.name.ToLower().Contains("raindrop"))
             return;
 
-        drops = Mathf.Min(drops + dropValue, maxDrops);
+        RaindropValue raindropValue = drop.GetComponent<RaindropValue>();
+        int baseValue = raindropValue != null ? raindropValue.value : 1;
+
+        drops = Mathf.Min(drops + baseValue * dropValue, maxDrops);
         UpdateDropText();
 
         drop.SetActive(false);
@@ -67,6 +72,11 @@ public class BucketCollector : MonoBehaviour
             return 0;
 
         int earned = drops / 10;
+        if (moneyMultiplierUnlocked && Random.value < moneyMultiplierChance)
+        {
+            earned *= 2;
+        }
+
         money += earned;
         drops = drops % 10;
         UpdateDropText();
@@ -115,6 +125,11 @@ public class BucketCollector : MonoBehaviour
     public void SetCanSellAtSink(bool canSell)
     {
         canSellAtSink = canSell;
+    }
+
+    public void EnableMoneyMultiplier()
+    {
+        moneyMultiplierUnlocked = true;
     }
 
     void CreateMoneyDisplay(Canvas canvas)

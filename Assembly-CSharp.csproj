@@ -57,6 +57,7 @@
     <Compile Include="Assets/GameStartMenu.cs" />
     <Compile Include="Assets/RainSpawner.cs" />
     <Compile Include="Assets/BucketSink.cs" />
+    <Compile Include="Assets/RaindropValue.cs" />
     <Compile Include="Assets/TutorialInfo/Scripts/Readme.cs" />
     <Compile Include="Assets/PlayerMovement.cs" />
     <Compile Include="Assets/RaindropCleanup.cs" />

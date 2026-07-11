@@ -650,6 +650,13 @@ MonoBehaviour:
   spawnHeight: 10
   warningTime: 1.25
   warningGroundHeight: 0.08
+  earlyBigDropChance: 0.08
+  smallDropsBeforeGuaranteedBig: 10
+  megaDropsUnlocked: 0
+  megaDropChance: 0.1
+  normalDropValue: 1
+  bigDropValue: 2
+  megaDropValue: 5
 --- !u!4 &1209748160
 Transform:
   m_ObjectHideFlags: 0

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class RaindropCleanup : MonoBehaviour
 {
-    public float secondsAfterLanding = 3f;
+    public float secondsAfterLanding = 0.75f;
 
     private bool cleanupStarted = false;
 

@@ -9,13 +9,19 @@ public class BucketShop : MonoBehaviour
     private TextMeshProUGUI moneyText;
     private TextMeshProUGUI doubleDropsText;
     private TextMeshProUGUI capacityText;
+    private TextMeshProUGUI megaDropsText;
+    private TextMeshProUGUI moneyBoostText;
     private TextMeshProUGUI statusText;
     private bool doubleDropsBought = false;
     private bool capacityBought = false;
+    private bool megaDropsBought = false;
+    private bool moneyBoostBought = false;
     private bool bucketInShop = false;
 
     private const int DoubleDropsCost = 3;
     private const int CapacityCost = 5;
+    private const int MegaDropsCost = 7;
+    private const int MoneyBoostCost = 10;
 
     public static void CreateShop(BucketCollector bucket, Canvas canvas)
     {
@@ -92,6 +98,16 @@ public class BucketShop : MonoBehaviour
         {
             BuyCapacityUpgrade();
         }
+
+        if (bucketInShop && Input.GetKeyDown(KeyCode.T))
+        {
+            BuyMegaDropUpgrade();
+        }
+
+        if (bucketInShop && Input.GetKeyDown(KeyCode.Y))
+        {
+            BuyMoneyBoostUpgrade();
+        }
     }
 
     void ShowMenu(bool isVisible)
@@ -149,6 +165,53 @@ public class BucketShop : MonoBehaviour
         UpdateMenuText();
     }
 
+    void BuyMegaDropUpgrade()
+    {
+        if (megaDropsBought)
+        {
+            SetStatus("Already bought.");
+            return;
+        }
+
+        if (!bucket.SpendMoney(MegaDropsCost))
+        {
+            SetStatus("Need " + MegaDropsCost + "p.");
+            UpdateMenuText();
+            return;
+        }
+
+        RainSpawner rainSpawner = FindObjectOfType<RainSpawner>();
+        if (rainSpawner != null)
+        {
+            rainSpawner.EnableMegaDrops();
+        }
+
+        megaDropsBought = true;
+        SetStatus("Bought! Mega drops unlocked.");
+        UpdateMenuText();
+    }
+
+    void BuyMoneyBoostUpgrade()
+    {
+        if (moneyBoostBought)
+        {
+            SetStatus("Already bought.");
+            return;
+        }
+
+        if (!bucket.SpendMoney(MoneyBoostCost))
+        {
+            SetStatus("Need " + MoneyBoostCost + "p.");
+            UpdateMenuText();
+            return;
+        }
+
+        moneyBoostBought = true;
+        bucket.EnableMoneyMultiplier();
+        SetStatus("Bought! Sales can double.");
+        UpdateMenuText();
+    }
+
     void UpdateMenuText()
     {
         if (moneyText != null)
@@ -164,6 +227,16 @@ public class BucketShop : MonoBehaviour
         if (capacityText != null)
         {
             capacityText.text = capacityBought ? "20 Drop Bucket: Bought" : "20 Drop Bucket - 5p";
+        }
+
+        if (megaDropsText != null)
+        {
+            megaDropsText.text = megaDropsBought ? "MEGA DROP: Bought" : "MEGA DROP - 7p";
+        }
+
+        if (moneyBoostText != null)
+        {
+            moneyBoostText.text = moneyBoostBought ? "Lucky Sales: Bought" : "Lucky Sales - 10p";
         }
     }
 
@@ -185,17 +258,19 @@ public class BucketShop : MonoBehaviour
         menuRect.anchorMax = new Vector2(0.5f, 0.5f);
         menuRect.pivot = new Vector2(0.5f, 0.5f);
         menuRect.anchoredPosition = Vector2.zero;
-        menuRect.sizeDelta = new Vector2(420f, 330f);
+        menuRect.sizeDelta = new Vector2(460f, 450f);
 
         Image menuImage = menu.GetComponent<Image>();
         menuImage.color = new Color(0.05f, 0.08f, 0.1f, 0.9f);
 
-        CreateMenuText("ShopTitle", "Bucket Shop", 34f, new Vector2(0f, 130f), new Vector2(360f, 44f), FontStyles.Bold);
-        moneyText = CreateMenuText("ShopMoney", "Money: 0p", 24f, new Vector2(0f, 92f), new Vector2(360f, 34f), FontStyles.Normal);
-        doubleDropsText = CreateUpgradeButton("DoubleDropsButton", "Double Drops - 3p", new Vector2(0f, 42f), BuyDoubleDrops);
-        capacityText = CreateUpgradeButton("CapacityButton", "20 Drop Bucket - 5p", new Vector2(0f, -16f), BuyCapacityUpgrade);
-        statusText = CreateMenuText("ShopStatus", "E buys double drops. R buys capacity.", 18f, new Vector2(0f, -84f), new Vector2(360f, 46f), FontStyles.Normal);
-        CreateMenuText("ShopHint", "Walk away to close", 17f, new Vector2(0f, -132f), new Vector2(360f, 30f), FontStyles.Italic);
+        CreateMenuText("ShopTitle", "Bucket Shop", 34f, new Vector2(0f, 190f), new Vector2(400f, 44f), FontStyles.Bold);
+        moneyText = CreateMenuText("ShopMoney", "Money: 0p", 24f, new Vector2(0f, 152f), new Vector2(400f, 34f), FontStyles.Normal);
+        doubleDropsText = CreateUpgradeButton("DoubleDropsButton", "Double Drops - 3p", new Vector2(0f, 102f), BuyDoubleDrops);
+        capacityText = CreateUpgradeButton("CapacityButton", "20 Drop Bucket - 5p", new Vector2(0f, 44f), BuyCapacityUpgrade);
+        megaDropsText = CreateUpgradeButton("MegaDropsButton", "MEGA DROP - 7p", new Vector2(0f, -14f), BuyMegaDropUpgrade);
+        moneyBoostText = CreateUpgradeButton("MoneyBoostButton", "Lucky Sales - 10p", new Vector2(0f, -72f), BuyMoneyBoostUpgrade);
+        statusText = CreateMenuText("ShopStatus", "E: double. R: capacity. T: mega. Y: lucky.", 18f, new Vector2(0f, -142f), new Vector2(400f, 46f), FontStyles.Normal);
+        CreateMenuText("ShopHint", "Walk away to close", 17f, new Vector2(0f, -192f), new Vector2(400f, 30f), FontStyles.Italic);
 
         menu.SetActive(false);
     }
