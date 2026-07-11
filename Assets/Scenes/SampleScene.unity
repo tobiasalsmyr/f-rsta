@@ -644,8 +644,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RainSpawner
   raindropPrefab: {fileID: 2157120707962914006, guid: c589c57cf116e4653b31ddf1c755ace3, type: 3}
-  spawnEvery: 0.8
-  areaSize: 8
+  warningPrefab: {fileID: 6394273627398555976, guid: 4fef50ae4e44f49128b68add65a18057, type: 3}
+  spawnEvery: 1.5
+  areaSize: 4
   spawnHeight: 10
 --- !u!4 &1209748160
 Transform:
