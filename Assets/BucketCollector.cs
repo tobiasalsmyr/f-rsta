@@ -14,10 +14,11 @@ public class BucketCollector : MonoBehaviour
     public bool moneyMultiplierUnlocked = false;
     public float moneyMultiplierChance = 0.5f;
     private bool canSellAtSink = false;
+    private Canvas canvas;
 
     void Start()
     {
-        Canvas canvas = dropText != null ? dropText.GetComponentInParent<Canvas>() : FindObjectOfType<Canvas>();
+        canvas = dropText != null ? dropText.GetComponentInParent<Canvas>() : FindObjectOfType<Canvas>();
 
         if (moneyText == null)
         {
@@ -27,6 +28,7 @@ public class BucketCollector : MonoBehaviour
         BucketShop.CreateShop(this, canvas);
         BucketSink.CreateSink(this, canvas);
         PlayAreaFence.CreateFence();
+        BonusTimer.Create(this, canvas);
         GameStartMenu.Show(canvas);
 
         UpdateDropText();
@@ -55,6 +57,14 @@ public class BucketCollector : MonoBehaviour
     {
         if (!drop.activeInHierarchy || !drop.name.ToLower().Contains("raindrop"))
             return;
+
+        if (drop.GetComponent<DangerDrop>() != null)
+        {
+            drop.SetActive(false);
+            Destroy(drop);
+            GameOverMenu.Show(canvas);
+            return;
+        }
 
         RaindropValue raindropValue = drop.GetComponent<RaindropValue>();
         int baseValue = raindropValue != null ? raindropValue.value : 1;
@@ -108,6 +118,12 @@ public class BucketCollector : MonoBehaviour
         money -= amount;
         UpdateMoneyText();
         return true;
+    }
+
+    public void AddMoney(int amount)
+    {
+        money += amount;
+        UpdateMoneyText();
     }
 
     public void SetDropValue(int newDropValue)

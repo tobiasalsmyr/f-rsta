@@ -53,11 +53,14 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets/BucketShop.cs" />
+    <Compile Include="Assets/DangerDrop.cs" />
+    <Compile Include="Assets/BonusTimer.cs" />
     <Compile Include="Assets/BucketCollector.cs" />
     <Compile Include="Assets/GameStartMenu.cs" />
     <Compile Include="Assets/RainSpawner.cs" />
     <Compile Include="Assets/BucketSink.cs" />
     <Compile Include="Assets/RaindropValue.cs" />
+    <Compile Include="Assets/GameOverMenu.cs" />
     <Compile Include="Assets/TutorialInfo/Scripts/Readme.cs" />
     <Compile Include="Assets/PlayerMovement.cs" />
     <Compile Include="Assets/RaindropCleanup.cs" />
