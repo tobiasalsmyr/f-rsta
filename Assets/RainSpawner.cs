@@ -35,6 +35,17 @@ public class RainSpawner : MonoBehaviour
 
         Vector3 spawnPosition = new Vector3(x, spawnHeight, z);
 
-        Instantiate(raindropPrefab, spawnPosition, Quaternion.identity);
+        GameObject raindrop = Instantiate(raindropPrefab, spawnPosition, Quaternion.identity);
+
+        Rigidbody raindropRigidbody = raindrop.GetComponent<Rigidbody>();
+        if (raindropRigidbody != null)
+        {
+            raindropRigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        }
+
+        if (raindrop.GetComponent<RaindropCleanup>() == null)
+        {
+            raindrop.AddComponent<RaindropCleanup>();
+        }
     }
 }
