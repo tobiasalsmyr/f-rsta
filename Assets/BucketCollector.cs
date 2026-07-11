@@ -1,16 +1,30 @@
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 
 public class BucketCollector : MonoBehaviour
 {
     public int drops = 0;
     public TextMeshProUGUI dropText;
+    public TextMeshProUGUI moneyText;
     public int maxDrops = 10;
     public KeyCode emptyKey = KeyCode.N;
+    public int money = 0;
+    public int dropValue = 1;
 
     void Start()
     {
+        Canvas canvas = dropText != null ? dropText.GetComponentInParent<Canvas>() : FindObjectOfType<Canvas>();
+
+        if (moneyText == null)
+        {
+            CreateMoneyDisplay(canvas);
+        }
+
+        BucketShop.CreateShop(this, canvas);
+
         UpdateDropText();
+        UpdateMoneyText();
     }
 
     void Update()
@@ -36,7 +50,7 @@ public class BucketCollector : MonoBehaviour
         if (!drop.activeInHierarchy || !drop.name.ToLower().Contains("raindrop"))
             return;
 
-        drops = Mathf.Min(drops + 1, maxDrops);
+        drops = Mathf.Min(drops + dropValue, maxDrops);
         UpdateDropText();
 
         drop.SetActive(false);
@@ -45,8 +59,10 @@ public class BucketCollector : MonoBehaviour
 
     void EmptyBucket()
     {
+        money++;
         drops = 0;
         UpdateDropText();
+        UpdateMoneyText();
     }
 
     void UpdateDropText()
@@ -55,5 +71,62 @@ public class BucketCollector : MonoBehaviour
         {
             dropText.text = "Droppar: " + drops + "/" + maxDrops;
         }
+    }
+
+    void UpdateMoneyText()
+    {
+        if (moneyText != null)
+        {
+            moneyText.text = "Pengar: " + money + "p";
+        }
+    }
+
+    public bool SpendMoney(int amount)
+    {
+        if (money < amount)
+            return false;
+
+        money -= amount;
+        UpdateMoneyText();
+        return true;
+    }
+
+    public void SetDropValue(int newDropValue)
+    {
+        dropValue = newDropValue;
+    }
+
+    void CreateMoneyDisplay(Canvas canvas)
+    {
+        if (canvas == null)
+            return;
+
+        GameObject moneyBox = new GameObject("MoneyBox", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        moneyBox.transform.SetParent(canvas.transform, false);
+
+        RectTransform boxRect = moneyBox.GetComponent<RectTransform>();
+        boxRect.anchorMin = new Vector2(1f, 1f);
+        boxRect.anchorMax = new Vector2(1f, 1f);
+        boxRect.pivot = new Vector2(1f, 1f);
+        boxRect.anchoredPosition = new Vector2(-20f, -20f);
+        boxRect.sizeDelta = new Vector2(170f, 54f);
+
+        Image boxImage = moneyBox.GetComponent<Image>();
+        boxImage.color = new Color(0f, 0f, 0f, 0.55f);
+
+        GameObject moneyTextObject = new GameObject("MoneyText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        moneyTextObject.transform.SetParent(moneyBox.transform, false);
+
+        RectTransform textRect = moneyTextObject.GetComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+
+        moneyText = moneyTextObject.GetComponent<TextMeshProUGUI>();
+        moneyText.fontSize = 28f;
+        moneyText.alignment = TextAlignmentOptions.Center;
+        moneyText.color = Color.white;
+        moneyText.raycastTarget = false;
     }
 }

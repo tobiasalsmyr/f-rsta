@@ -29,7 +29,7 @@ public class PlayerMovement : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.name == "Plane")
+        if (collision.gameObject.name == "Plane" || collision.gameObject.name == "Bucket Shop")
         {
             isGrounded = true;
         }
