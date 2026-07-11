@@ -5,24 +5,29 @@ public class BucketCollector : MonoBehaviour
 {
     public int drops = 0;
     public TextMeshProUGUI dropText;
+    public int maxDrops = 10;
 
     void Start()
     {
-        dropText.text = "Droppar: 0/10";
+        UpdateDropText();
     }
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.name.Contains("Raindrop"))
+        if (other.gameObject.name.ToLower().Contains("raindrop"))
         {
-            drops++;
-
-            if (drops > 10)
-                drops = 10;
-
-            dropText.text = "Droppar: " + drops + "/10";
+            drops = Mathf.Min(drops + 1, maxDrops);
+            UpdateDropText();
 
             Destroy(other.gameObject);
+        }
+    }
+
+    void UpdateDropText()
+    {
+        if (dropText != null)
+        {
+            dropText.text = "Droppar: " + drops + "/" + maxDrops;
         }
     }
 }
