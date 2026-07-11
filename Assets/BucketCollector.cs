@@ -13,12 +13,22 @@ public class BucketCollector : MonoBehaviour
     public int dropValue = 1;
     public bool moneyMultiplierUnlocked = false;
     public float moneyMultiplierChance = 0.5f;
+    public AudioClip waterSplashSound;
+    public float waterSplashVolume = 0.8f;
     private bool canSellAtSink = false;
     private Canvas canvas;
+    private AudioSource audioSource;
 
     void Start()
     {
         canvas = dropText != null ? dropText.GetComponentInParent<Canvas>() : FindObjectOfType<Canvas>();
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        audioSource.playOnAwake = false;
 
         if (moneyText == null)
         {
@@ -71,9 +81,18 @@ public class BucketCollector : MonoBehaviour
 
         drops = Mathf.Min(drops + baseValue * dropValue, maxDrops);
         UpdateDropText();
+        PlayWaterSplashSound();
 
         drop.SetActive(false);
         Destroy(drop);
+    }
+
+    void PlayWaterSplashSound()
+    {
+        if (waterSplashSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(waterSplashSound, waterSplashVolume);
+        }
     }
 
     public int SellDrops()
